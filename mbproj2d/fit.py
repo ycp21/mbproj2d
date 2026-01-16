@@ -36,8 +36,13 @@ class Likelihood:
     - total  - combined likelihood
     """
 
-    def __init__(self, images, model, pars):
-        self.prior = model.prior(pars)
+    def __init__(self, images, model, pars, add_prior=True):
+        if add_prior:
+            # For MCMC methods
+            self.prior = model.prior(pars)
+        else:
+            # For nested sampling methods
+            self.prior = 0.
 
         # do not evaluate a bad model if the prior is out of range
         if not N.isfinite(self.prior):

@@ -121,6 +121,10 @@ class PriorFlatSoft(PriorBase):
             repr(self.minval), repr(self.maxval), repr(self.width)
         )
 
+    def paramFromUnit(self, unit):
+        # Note this is currently just the hard prior - need to implement the soft one
+        return (self.maxval-self.minval)*unit + self.minval
+
     def copy(self):
         return PriorFlatSoft(self.minval, self.maxval, width=self.width)
 
@@ -325,6 +329,13 @@ class Par:
             return 0
         else:
             return self.prior.calculate(self.val)
+
+    def calcFromUnit(self):
+        """Transform from unit hypercube to physical parameter space."""
+        if self.linked is not None:
+            pass # need to figure out what to do here
+        else:
+            self.val = self.prior.paramFromUnit(self.val)
 
     def __repr__(self):
         if self.linked is not None:
