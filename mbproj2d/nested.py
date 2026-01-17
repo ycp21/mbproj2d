@@ -62,7 +62,7 @@ class nestedSampler:
 
     def __init__(self, fit):
         self.fit = fit
-        self.getLike0()
+        self.getLogLike0()
 
     def getLogLike0(self):
         """Get constant normalization factor for the likelihood"""
