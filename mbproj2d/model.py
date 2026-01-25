@@ -16,6 +16,7 @@
 
 import math
 import numpy as N
+import sys
 
 from astropy.io import fits
 
@@ -72,6 +73,9 @@ class TotalModel:
             # actual model computation
             for model in self.src_models:
                 model.compute(pars, imgarrs)
+                if N.isnan(N.sum(imgarrs[0])):
+                    print('Found nan in models')
+                    sys.exit(1)
 
             # optional scaling of model
             for imgarr, image in zip(imgarrs, self.images):

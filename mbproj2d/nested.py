@@ -133,11 +133,12 @@ class nestedSamplerDynesty(nestedSampler):
     :param float initspread: Spread to add to initial parameters
     """
 
-    def __init__(self, fit, nprocesses=1, checkfile=None):
+    def __init__(self, fit, nprocesses=1, checkfile=None, sample_type='auto'):
         nestedSampler.__init__(self, fit)
         self.nprocesses = nprocesses
         self.npars = fit.pars.numFree()
         self.checkfile = checkfile
+        self.sample_type = sample_type
 
     def inner_sample(self, store, progress=True):
         """Do nested sampling.
@@ -166,6 +167,7 @@ class nestedSamplerDynesty(nestedSampler):
                         pool.prior_transform,
                         self.npars,
                         pool=pool,
+                        sample=self.sample_type,
                         )
 
                 sampler.run_nested(checkpoint_file=self.checkfile, print_progress=progress, resume=myresume)
@@ -178,6 +180,7 @@ class nestedSamplerDynesty(nestedSampler):
                     ptform,
                     self.npars,
                     logl_args=((self,)), ptform_args=((self.fit.pars,)),
+                    sample=self.sample_type,
                     )
 
             sampler.run_nested(checkpoint_file=self.checkfile, print_progress=progress, resume=myresume)

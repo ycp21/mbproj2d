@@ -27,6 +27,8 @@ import re
 import sys
 import signal
 
+import numpy as N
+
 def deleteFile(filename):
     """Delete file, ignoring errors."""
     try:
@@ -80,7 +82,7 @@ class XSpecHelper:
         # debugging
         logfile = os.path.join(os.environ['HOME'], 'xspec.log.%i' % id(self))
         deleteFile(logfile)
-        #self.xspecsub.stdin.write('log %s\n' % logfile)
+        self.xspecsub.stdin.write('log %s\n' % logfile)
 
         # form of xspec loop where it doesn't blow up if this program
         # closes its stdin
@@ -106,11 +108,12 @@ class XSpecHelper:
             else:
                 break
 
-    def readResult(self):
+    def readResult(self, debug=False):
         """Return result from xspec."""
         search = None
         while not search:
             line = self.xspecsub.stdout.readline()
+            if debug: print(line)
             #line = line.decode('utf-8')
             search = XSpecHelper.specialre.search(line)
         return search.group(1)
@@ -125,6 +128,14 @@ class XSpecHelper:
         self.write('puts "$SCODE [tcloutr rate 1] $SCODE"\n')
         retn = self.readResult()
         modelrate = float( retn.split()[2] )
+        if N.isnan(modelrate): # or modelrate==0:
+            print('Error getting model rate!')
+            print('xspec output:')
+            self.write('puts "$SCODE [tcloutr rate 1] $SCODE"\n')
+            retn = self.readResult(debug=True)
+            print('Returned value is')
+            print(retn)
+            sys.exit(1)
         return modelrate
 
     def getFlux(self, emin_keV, emax_keV):

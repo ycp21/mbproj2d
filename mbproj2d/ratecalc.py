@@ -30,6 +30,8 @@ import scipy.interpolate
 from . import utils
 from .xspechelper import XSpecContext
 
+from matplotlib import pyplot
+
 class ApecRateCalc:
     """Get count rates for temperatures, norm and metallicities using xspec
 
@@ -95,6 +97,13 @@ class ApecRateCalc:
         Ztrates = N.clip(ZTrates, 1e-100, None)
         self.Z0rates = N.log(ZTrates[0])
         self.Z1rates = N.log(ZTrates[1])
+        if N.sum(Ztrates)==0 or N.isnan(N.sum(Ztrates)):
+            print('Error in calculating rates')
+            pyplot.plot(N.exp(self.Tlogvals), ZTrates[0], '.')
+            pyplot.plot(N.exp(self.Tlogvals), ZTrates[1], '.')
+            pyplot.title('%.2f -- %.2f keV' % (emin_keV, emax_keV))
+            pyplot.show()
+            sys.exit(1)
 
     def get(self, T_keV, Z_solar, norm):
         """Get the count rates for an array of T,Z,norm

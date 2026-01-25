@@ -56,6 +56,9 @@ class Likelihood:
                         image.imagearr, modarr, image.mask)
                     imagelikes.append(like)
             except ModelEvaluationException:
+                print('ModelEvaluationException')
+                pars.write()
+                pars.save('bad_pars.pickle')
                 imagelikes = [-N.inf]*len(images)
 
         self.images = imagelikes
